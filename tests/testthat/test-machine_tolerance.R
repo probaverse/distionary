@@ -89,3 +89,23 @@ test_that("Distributions are not sensitive to machine tolerance.", {
     }
   }
 })
+
+test_that("Empirical and finite CDF/survival are exact at upper tail.", {
+  d_weighted <- dst_empirical(1:2, weights = c(0.5, 0.59))
+  expect_identical(eval_cdf(d_weighted, at = c(2, 10, Inf)), c(1, 1, 1))
+  expect_identical(eval_survival(d_weighted, at = c(2, 10, Inf)), c(0, 0, 0))
+
+  d_equal <- dst_empirical(1:49)
+  expect_identical(eval_cdf(d_equal, at = c(49, 100, Inf)), c(1, 1, 1))
+  expect_identical(eval_survival(d_equal, at = c(49, 100, Inf)), c(0, 0, 0))
+
+  set.seed(1)
+  d_norm <- dst_empirical(rnorm(100))
+  expect_identical(eval_cdf(d_norm, at = c(10, Inf)), c(1, 1))
+  expect_identical(eval_survival(d_norm, at = c(10, Inf)), c(0, 0))
+
+  eps <- .Machine$double.eps
+  d_finite <- dst_finite(1:3, probs = c(0.4, 0.6 + eps, eps / 4))
+  expect_identical(eval_cdf(d_finite, at = c(2, 3, Inf)), c(1, 1, 1))
+  expect_identical(eval_survival(d_finite, at = c(2, 3, Inf)), c(0, 0, 0))
+})

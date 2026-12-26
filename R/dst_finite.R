@@ -46,7 +46,8 @@ dst_finite <- function(outcomes, probs) {
   order <- order(outcomes)
   outcomes <- outcomes[order]
   probs <- probs[order]
-  cumsum_p <- cumsum(probs)
+  cumsum_p <- pmin(cumsum(probs), 1)
+  cumsum_p[length(cumsum_p)] <- 1
   heights <- c(0, cumsum_p)
   taus <- cumsum_p[-length(cumsum_p)]
   distribution(
